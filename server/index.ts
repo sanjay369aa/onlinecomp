@@ -248,15 +248,20 @@ app.post('/api/ai/explain', async (req: Request, res: Response) => {
   }
 });
 
-// Serve production frontend if dist exists
+// Serve production frontend locally when dist exists (Vercel CDN serves dist in serverless deploys)
 const distPath = path.resolve(process.cwd(), 'dist');
-if (fs.existsSync(distPath)) {
+if (!process.env.VERCEL && fs.existsSync(distPath)) {
   app.use(express.static(distPath));
   app.get('*', (_req: Request, res: Response) => {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`IntelliC Studio API listening on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`IntelliC Studio API listening on http://localhost:${PORT}`);
+  });
+}
+
+export { app };
+export default app;
